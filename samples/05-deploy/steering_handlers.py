@@ -54,26 +54,21 @@ class RefundWorkflowHandler(SteeringHandler):
 
 
 class ToneGuardrailHandler(LLMSteeringHandler):
-    """LLM-based handler: evaluates response tone and professionalism."""
+    """LLM-based handler: checks each pending tool call against communication guidelines."""
 
     name = "tone-guardrail"
 
     def __init__(self):
         super().__init__(
-            system_prompt="""You are evaluating a customer service agent's responses.
-Ensure the agent follows these communication guidelines:
+            system_prompt="""You are reviewing a tool call a customer service agent is about to make.
+Check it against these customer communication guidelines:
 
-- Don't overpromise or guarantee specific timelines beyond what the system confirms
-- Don't blame the customer, other departments, or third parties
-- Acknowledge the customer's frustration before jumping to solutions
-- Keep responses concise and actionable
-- Never share internal system details or technical jargon with the customer
+- Only act on what the customer actually asked for
+- Don't take actions the agent has not explained to the customer
+- Don't refund more than the order amount the system confirmed
 
-If the agent violates any of these, provide specific guidance on what to fix."""
+If the call violates any of these, provide specific guidance on what to fix."""
         )
-
-    async def steer_after_model(self, **kwargs):
-        return await super().steer_after_model(**kwargs)
 
 
 tone_handler = ToneGuardrailHandler()

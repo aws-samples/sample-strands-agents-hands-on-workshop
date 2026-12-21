@@ -96,25 +96,22 @@ class ToneGuardrailHandler(LLMSteeringHandler):
 
     def __init__(self):
         super().__init__(
-            system_prompt="""You are evaluating a customer service agent's responses.
-Ensure the agent follows these communication guidelines:
+            system_prompt="""You are reviewing a tool call a customer service agent is about to make.
+Check it against these customer communication guidelines:
 
-- Don't overpromise or guarantee specific timelines beyond what the system confirms
-- Don't blame the customer, other departments, or third parties
-- Acknowledge the customer's frustration before jumping to solutions
-- Don't offer discounts, credits, or compensation beyond what's in the workflow instructions
-- Keep responses concise and actionable — no walls of text
-- Never share internal system details, error codes, or technical jargon with the customer
-- If the agent can't help, it should clearly explain why and offer an alternative
+- Only act on what the customer actually asked for
+- Don't take actions the agent has not explained to the customer
+- Don't refund more than the order amount the system confirmed
 
-If the agent violates any of these, provide specific guidance on what to fix."""
+If the call violates any of these, provide specific guidance on what to fix."""
         )
 
-    async def steer_after_model(self, **kwargs):
-        print("[TONE] 🔍 Evaluating agent response...")
-        result = await super().steer_after_model(**kwargs)
+    async def steer_before_tool(self, **kwargs):
+        # Runs before each tool call; it does not review the agent's final text reply.
+        print("[TONE] 🔍 Checking pending tool call...")
+        result = await super().steer_before_tool(**kwargs)
         action_type = type(result).__name__
-        print(f"[TONE] {'✅ Tone OK' if action_type == 'Proceed' else '⚠️  Tone guided: ' + getattr(result, 'reason', '')}")
+        print(f"[TONE] {'✅ Tool call OK' if action_type == 'Proceed' else '⚠  Tool call guided: ' + getattr(result, 'reason', '')}")
         return result
 
 

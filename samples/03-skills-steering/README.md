@@ -6,7 +6,7 @@ Give the agent workflow knowledge with **skills** (markdown procedures it loads 
 
 - **Skills** — `SKILL.md` files the agent activates for step-by-step procedures.
 - **Deterministic steering** — `RefundWorkflowHandler` blocks `process_refund` until `lookup_customer` and `get_order_history` have run.
-- **LLM steering** — `ToneGuardrailHandler` evaluates each response for professionalism.
+- **LLM steering** — `ToneGuardrailHandler` asks a second model to check each tool call against communication guidelines before the tool runs.
 
 ## Architecture
 
@@ -14,7 +14,7 @@ Give the agent workflow knowledge with **skills** (markdown procedures it loads 
 
 ![Skills architecture](./images/skills-architecture.png)
 
-**Steering handlers** sit in the loop and enforce rules — the deterministic `RefundWorkflowHandler` blocks refunds until prerequisites run, while the LLM-based `ToneGuardrailHandler` checks each response:
+**Steering handlers** sit in the loop and enforce rules — the deterministic `RefundWorkflowHandler` blocks refunds until prerequisites run, while the LLM-based `ToneGuardrailHandler` asks a second model to check each pending tool call:
 
 ![Steering flow](./images/steering-flow.png)
 
