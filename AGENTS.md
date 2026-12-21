@@ -63,7 +63,7 @@ Requires AWS credentials with Amazon Bedrock access (region `us-east-1`). Never 
   `03-skills-steering/chat.py` asks y/N in the terminal. Both follow the Strands interrupts docs.
 - `LLMSteeringHandler` only implements `steer_before_tool`: it checks each pending tool call with a
   second model. Its `steer_after_model` is the base no-op that always returns `Proceed`, so
-  `ToneGuardrailHandler` overrides `steer_before_tool`, not `steer_after_model`. Reviewing the final
+  `ToolCallReviewHandler` overrides `steer_before_tool`, not `steer_after_model`. Reviewing the final
   text reply needs a custom `SteeringHandler`.
 
 ## Recent changes
@@ -73,5 +73,5 @@ Requires AWS credentials with Amazon Bedrock access (region `us-east-1`). Never 
 - Module 5 updated to AgentCore CLI 1.0.1 commands (create/add runtime/invoke/cleanup).
 - Steering interrupts are handled in `05-deploy/main.py` and `03-skills-steering/chat.py`; before,
   the next prompt after an interrupt failed with `must resume from interrupt`.
-- `ToneGuardrailHandler` (Modules 3 and 5) now checks pending tool calls; its old
+- `ToolCallReviewHandler` (Modules 3 and 5) now checks pending tool calls; its old
   `steer_after_model` override was a no-op and never called the model.

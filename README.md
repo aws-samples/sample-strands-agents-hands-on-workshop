@@ -35,7 +35,7 @@ Because the harness is config-driven, trying a different model or adding a tool 
 |---|--------|------|-------------------|
 | 1 | [Agent Loop + Tools](./samples/01-agent-loop-tools/) | 12 min | Customer service agent with lookup, orders, and refund tools |
 | 2 | [Hooks](./samples/02-hooks/) | 10 min | Rate limiter that caps runaway tool calls with deterministic code |
-| 3 | [Skills + Steering](./samples/03-skills-steering/) | 15 min | Workflow skills, refund enforcement, and a tone guardrail |
+| 3 | [Skills + Steering](./samples/03-skills-steering/) | 15 min | Workflow skills, refund enforcement, and an LLM tool-call review |
 | 4 | [Session Managers](./samples/04-session-managers/) | 10 min | Persistent memory that survives restarts |
 | 5 | [Deploy](./samples/05-deploy/) | 15 min | Deployment to Amazon Bedrock AgentCore Runtime |
 | 6 | [Multi-Agent](./samples/06-multi-agent/) *(optional)* | 15 min | Delegation to a tech support specialist agent |

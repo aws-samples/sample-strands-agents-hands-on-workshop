@@ -91,31 +91,31 @@ class RefundWorkflowHandler(SteeringHandler):
         return Proceed(reason="Refund workflow validated")
 
 
-class ToneGuardrailHandler(LLMSteeringHandler):
-    name = "tone-guardrail"
+class ToolCallReviewHandler(LLMSteeringHandler):
+    name = "tool-call-review"
 
     def __init__(self):
         super().__init__(
-            system_prompt="""You are evaluating a customer service agent's responses.
-Ensure the agent follows these communication guidelines:
+            system_prompt="""You are reviewing a tool call a customer service agent is about to make.
+Base your decision only on the ledger of earlier tool calls and the pending call.
 
-- Don't overpromise or guarantee specific timelines beyond what the system confirms
-- Don't blame the customer, other departments, or third parties
-- Acknowledge the customer's frustration before jumping to solutions
-- Don't offer discounts, credits, or compensation beyond what's in the workflow instructions
-- Keep responses concise and actionable — no walls of text
-- Never share internal system details, error codes, or technical jargon with the customer
-- If the agent can't help, it should clearly explain why and offer an alternative
+- process_refund: the ledger must show a successful get_order_history call, and the
+  refund amount must not be higher than that order's amount in the result. If it is,
+  guide the agent to use the amount from the order history.
+- Any tool: if the same tool already succeeded with the same arguments, guide the agent
+  to reuse that result instead of calling it again.
+- Otherwise, proceed.
 
-If the agent violates any of these, provide specific guidance on what to fix."""
+When you guide, say exactly what to fix."""
         )
 
-    async def steer_after_model(self, **kwargs):
-        print("[TONE] 🔍 Evaluating agent response...")
-        result = await super().steer_after_model(**kwargs)
+    async def steer_before_tool(self, **kwargs):
+        # Runs before each tool call; it does not review the agent's final text reply.
+        print("[REVIEW] 🔍 Checking pending tool call...")
+        result = await super().steer_before_tool(**kwargs)
         action_type = type(result).__name__
-        print(f"[TONE] {'✅ Tone OK' if action_type == 'Proceed' else '⚠️  Tone guided: ' + getattr(result, 'reason', '')}")
+        print(f"[REVIEW] {'✅ Tool call OK' if action_type == 'Proceed' else '⚠  Tool call guided: ' + getattr(result, 'reason', '')}")
         return result
 
 
-tone_handler = ToneGuardrailHandler()
+review_handler = ToolCallReviewHandler()

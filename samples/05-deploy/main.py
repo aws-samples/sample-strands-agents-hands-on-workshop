@@ -4,7 +4,7 @@ import os
 from strands import Agent
 from bedrock_agentcore.runtime import BedrockAgentCoreApp
 from customer_service_tools import lookup_customer, get_order_history, process_refund
-from steering_handlers import RefundWorkflowHandler, tone_handler
+from steering_handlers import RefundWorkflowHandler, review_handler
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,7 @@ def get_agent():
     if _agent is None:
         _agent = Agent(
             tools=[lookup_customer, get_order_history, process_refund],
-            plugins=[RefundWorkflowHandler(), tone_handler],
+            plugins=[RefundWorkflowHandler(), review_handler],
             system_prompt=SYSTEM_PROMPT,
             context_manager="auto",
         )

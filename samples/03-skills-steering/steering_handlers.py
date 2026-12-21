@@ -91,28 +91,31 @@ class RefundWorkflowHandler(SteeringHandler):
         return Proceed(reason="Refund workflow validated")
 
 
-class ToneGuardrailHandler(LLMSteeringHandler):
-    name = "tone-guardrail"
+class ToolCallReviewHandler(LLMSteeringHandler):
+    name = "tool-call-review"
 
     def __init__(self):
         super().__init__(
             system_prompt="""You are reviewing a tool call a customer service agent is about to make.
-Check it against these customer communication guidelines:
+Base your decision only on the ledger of earlier tool calls and the pending call.
 
-- Only act on what the customer actually asked for
-- Don't take actions the agent has not explained to the customer
-- Don't refund more than the order amount the system confirmed
+- process_refund: the ledger must show a successful get_order_history call, and the
+  refund amount must not be higher than that order's amount in the result. If it is,
+  guide the agent to use the amount from the order history.
+- Any tool: if the same tool already succeeded with the same arguments, guide the agent
+  to reuse that result instead of calling it again.
+- Otherwise, proceed.
 
-If the call violates any of these, provide specific guidance on what to fix."""
+When you guide, say exactly what to fix."""
         )
 
     async def steer_before_tool(self, **kwargs):
         # Runs before each tool call; it does not review the agent's final text reply.
-        print("[TONE] 🔍 Checking pending tool call...")
+        print("[REVIEW] 🔍 Checking pending tool call...")
         result = await super().steer_before_tool(**kwargs)
         action_type = type(result).__name__
-        print(f"[TONE] {'✅ Tool call OK' if action_type == 'Proceed' else '⚠  Tool call guided: ' + getattr(result, 'reason', '')}")
+        print(f"[REVIEW] {'✅ Tool call OK' if action_type == 'Proceed' else '⚠  Tool call guided: ' + getattr(result, 'reason', '')}")
         return result
 
 
-tone_handler = ToneGuardrailHandler()
+review_handler = ToolCallReviewHandler()

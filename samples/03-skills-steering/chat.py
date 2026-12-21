@@ -32,7 +32,7 @@ from customer_service_tools import lookup_customer, get_order_history, process_r
 #      model = OllamaModel(host="http://localhost:11434", model_id="llama3.1")
 #      agent = Agent(model=model, tools=[...], plugins=[...], system_prompt=...)
 #   Other models with tool support: llama3.2, qwen2.5, qwen3, mistral
-from steering_handlers import RefundWorkflowHandler, tone_handler
+from steering_handlers import RefundWorkflowHandler, review_handler
 
 SYSTEM_PROMPT = """You are a customer service agent for an online electronics store.
 Be helpful, professional, and concise. Use the available tools to look up customer
@@ -54,7 +54,7 @@ def main():
         plugins=[
             AgentSkills(skills=["./skills"]),
             RefundWorkflowHandler(),
-            tone_handler,
+            review_handler,
         ],
         system_prompt=SYSTEM_PROMPT,
     )

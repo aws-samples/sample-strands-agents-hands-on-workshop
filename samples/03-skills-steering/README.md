@@ -1,12 +1,12 @@
 # Module 3: Skills + Steering
 
-Give the agent workflow knowledge with **skills** (markdown procedures it loads on demand) and enforce business rules with **steering handlers** — a deterministic refund-workflow enforcer and an LLM-based tone guardrail.
+Give the agent workflow knowledge with **skills** (markdown procedures it loads on demand) and enforce business rules with **steering handlers** — a deterministic refund-workflow enforcer and an LLM-based tool-call review.
 
 ## What you'll build
 
 - **Skills** — `SKILL.md` files the agent activates for step-by-step procedures.
 - **Deterministic steering** — `RefundWorkflowHandler` blocks `process_refund` until `lookup_customer` and `get_order_history` have run.
-- **LLM steering** — `ToneGuardrailHandler` asks a second model to check each tool call against communication guidelines before the tool runs.
+- **LLM steering** — `ToolCallReviewHandler` asks a second model to check each tool call against the calls already made before the tool runs.
 
 ## Architecture
 
@@ -14,7 +14,7 @@ Give the agent workflow knowledge with **skills** (markdown procedures it loads 
 
 ![Skills architecture](./images/skills-architecture.png)
 
-**Steering handlers** sit in the loop and enforce rules — the deterministic `RefundWorkflowHandler` blocks refunds until prerequisites run, while the LLM-based `ToneGuardrailHandler` asks a second model to check each pending tool call:
+**Steering handlers** sit in the loop and enforce rules — the deterministic `RefundWorkflowHandler` blocks refunds until prerequisites run, while the LLM-based `ToolCallReviewHandler` asks a second model to check each pending tool call:
 
 ![Steering flow](./images/steering-flow.png)
 
@@ -23,7 +23,7 @@ Give the agent workflow knowledge with **skills** (markdown procedures it loads 
 | File | Purpose |
 |------|---------|
 | `module-03-skills-steering.ipynb` | Walkthrough: skills, then both steering handlers |
-| `steering_handlers.py` | `RefundWorkflowHandler` + `ToneGuardrailHandler` |
+| `steering_handlers.py` | `RefundWorkflowHandler` + `ToolCallReviewHandler` |
 | `skills/` | `refund-processing`, `order-tracking`, `account-troubleshooting` |
 | `customer_service_tools.py` | Mock tools (shared across modules) |
 
